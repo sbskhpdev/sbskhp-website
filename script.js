@@ -926,7 +926,7 @@ async function renderContactPage() {
             <div style="margin-bottom: 1rem;">
                 <p style="color: #374151; line-height: 1.6; margin: 0; font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">(14505)경기도 부천시 원미구 길주로 17(상동 529-28), 웹툰융합센터</p>
                 <p style="color: #374151; line-height: 1.6; margin: 0 0 0.5rem;">
-                    <strong>교육문의:</strong> ydj@sbs.co.kr<br>
+                    <strong>교육문의:</strong> ydj@sbs.co.kr <br>
                 </p>
             </div>
         </div>
