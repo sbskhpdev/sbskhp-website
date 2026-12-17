@@ -3,9 +3,9 @@
  */
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
-  ui.createMenu('📅 캘린더 관리')
-    .addItem('지금 캘린더와 동기화', 'syncSheetToCalendar')
-    .addToUi();
+  // ui.createMenu('📅 캘린더 관리')
+  //   .addItem('지금 캘린더와 동기화', 'syncSheetToCalendar')
+  //   .addToUi();
 }
 
 /**
@@ -52,10 +52,12 @@ function doGet(e) {
     }
     
     // [추가] 캘린더 동기화 요청 처리 (관리자 권한으로 실행됨)
+    /*
     if (type === 'SyncCalendar') {
       syncSheetToCalendarInternal();
       return createJsonResponse({ success: true, message: 'Calendar sync prioritized' });
     }
+    */
     
     let sheet = getSheetCaseInsensitive(ss, type);
     
@@ -425,7 +427,7 @@ function sendApplicationEmail(info) {
           <strong>교육 장소:</strong> ${eduInfo.location}<br>
           <strong>상태:</strong> 승인 완료
         </div>
-        <p>자세한 교육 참석 안내 사항은 추후 별도의 안내 메일을 드릴 예정입니다.<br> 신청하신 교육 참석이 어려울 시 haba98@sbs.co.kr로 즉시 알려주시길 바랍니다.</p>
+        <p>자세한 교육 참석 안내 사항은 추후 별도의 안내 메일을 드릴 예정입니다.<br> 신청하신 교육 참석이 어려울 시 ydj@sbs.co.kr로 즉시 알려주시길 바랍니다.</p>
       `;
       break;
     case '반려':
@@ -436,9 +438,9 @@ function sendApplicationEmail(info) {
         <div ${boxStyle}>
           <strong>과정명:</strong> ${course}<br>
           <strong>반려 사유:</strong> ${reason || '정원 초과 또는 요건 미충족'}
-          <strong>문의:</strong> haba98@sbs.co.kr
+          <strong>문의:</strong> ydj@sbs.co.kr
         </div>
-        <p>관련하여 문의사항이 있으시면 haba98@sbs.co.kr로 연락 주시기 바랍니다.</p>
+        <p>관련하여 문의사항이 있으시면 ydj@sbs.co.kr로 연락 주시기 바랍니다.</p>
       `;
       break;
     case '취소':
@@ -462,7 +464,7 @@ function sendApplicationEmail(info) {
           <strong>과정명:</strong> ${course}<br>
           <strong>승인 대기:</strong> 정원 외 신청으로 취소 또는 결원 발생 시 순차적으로 승인 전환<br>
           ${waitingNum ? `<strong>대기 순번:</strong> ${waitingNum}번<br>` : ''}
-          <strong>문의:</strong> haba98@sbs.co.kr
+          <strong>문의:</strong> ydj@sbs.co.kr
         </div>
         <p>본 과정은 선착순 정원 외 신청으로, 기존 승인 인원 중 <strong>결원 발생 시</strong> 순차적으로 최종 승인 처리될 예정입니다.</p>
         <p>최종 승인 여부는 추후 다시 안내해 드리겠습니다. 기다려 주셔서 감사합니다.</p>
@@ -472,7 +474,7 @@ function sendApplicationEmail(info) {
 
   const footer = `
     <div style="margin-top: 30px; font-size: 0.85rem; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 10px;">
-      본 메일은 발신 전용입니다. 문의는 haba98@sbs.co.kr로 연락 주시기 바랍니다.<br>
+      본 메일은 발신 전용입니다. 문의는 ydj@sbs.co.kr로 연락 주시기 바랍니다.<br>
       © SBS A&T Hightech Platform. All rights reserved.
     </div>
   `;
@@ -543,9 +545,14 @@ function onEditTrigger(e) {
 }
 
 /**
+ * ⬇️캘린더용 (사용 x)
+ */
+
+/**
  * [관리용] 'Education' 시트의 데이터를 구글 캘린더와 동기화하는 함수 (버튼용)
  * 누가 버튼을 누르든 항상 '나(관리자)'의 권한으로 실행되는 웹 앱 URL을 호출합니다.
  */
+/*
 function syncSheetToCalendar() {
   const ui = (function() { try { return SpreadsheetApp.getUi(); } catch(e) { return null; } })();
   
@@ -586,10 +593,12 @@ function syncSheetToCalendar() {
     }
   }
 }
+*/
 
 /**
  * 실제 동기화 로직을 수행하는 내부 함수
  */
+/*
 function syncSheetToCalendarInternal() {
   const calendarId = "sbskhpdev@gmail.com";
   const calendar = CalendarApp.getCalendarById(calendarId);
@@ -717,3 +726,4 @@ function syncSheetToCalendarInternal() {
   
   console.log("캘린더 동기화가 완료되었습니다.");
 }
+*/

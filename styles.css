@@ -170,7 +170,7 @@ body {
 /* 모달 및 추가 정보 (전략 2 적용) */
 .mobile-nav-extra {
     margin-top: 1rem;
-    padding-top: 1.5rem;
+    padding-top: 1.4rem;
     border-top: 1px solid var(--gray-200);
 }
 
@@ -763,7 +763,7 @@ body {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 2rem 2rem 1rem;
+    padding: 1.6rem 1.85rem 1rem;
     border-bottom: 1px solid #e5e7eb;
     position: sticky;
     top: 0;
@@ -779,7 +779,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    padding: 1rem 2rem 2rem;
+    padding: 1rem;
     border-top: 1px solid #e5e7eb;
     position: sticky;
     bottom: 0;
@@ -828,4 +828,17 @@ body {
 
 .education-modal-content::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+}
+
+/* 모바일 */
+@media (max-width: 500px) {
+    .education-modal-header h2{
+        font-size: 1.2rem;
+    }
+    .education-modal-header button{
+        padding: 0;
+    }
+    .education-modal-body{
+        padding: 1.5rem .75rem;
+    }
 }

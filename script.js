@@ -125,28 +125,22 @@ async function getEducationData() {
         const forceEduId = urlParams.get('eduId');
         const isPrivateMode = urlParams.get('mode') === 'private';
 
-        // 1. 비공개 시트 사용 시 (시트 자체가 분리됨)
-        if (isPrivateMode) {
-            cachedEducationData = data.map(item => ({
-                ...item,
-                id: parseInt(item.ID) || item.ID,
-                Image: formatDriveImageUrl(item.Image)
-            }));
-        } 
-        // 2. 공개 시트 사용 시 (기존 필터링 유지)
-        else {
-            cachedEducationData = data.filter(item => {
-                const val = String(item['비공개'] || '').trim().toUpperCase();
-                const isPrivate = val === 'TRUE' || item['비공개'] === true;
-                
-                const isTargetId = forceEduId && (String(item.ID) === String(forceEduId));
-                return !isPrivate || isTargetId;
-            }).map(item => ({
-                ...item,
-                id: parseInt(item.ID) || item.ID,
-                Image: formatDriveImageUrl(item.Image)
-            }));
-        }
+        cachedEducationData = data.filter(item => {
+            const hideValue = String(item.Hide || '').trim().toUpperCase();
+            if (hideValue === 'TRUE' || item.Hide === true) return false;
+
+            // 비공개 모드는 비공개 과정을 허용하지만, Hide는 항상 적용합니다.
+            if (isPrivateMode) return true;
+
+            const val = String(item['비공개'] || '').trim().toUpperCase();
+            const isPrivate = val === 'TRUE' || item['비공개'] === true;
+            const isTargetId = forceEduId && (String(item.ID) === String(forceEduId));
+            return !isPrivate || isTargetId;
+        }).map(item => ({
+            ...item,
+            id: parseInt(item.ID) || item.ID,
+            Image: formatDriveImageUrl(item.Image)
+        }));
 
         return cachedEducationData;
     } catch (error) {
@@ -241,7 +235,8 @@ function getGroupedEducationData(data) {
             startDate: item['Start Date'],
             endDate: item['End Date'],
             status: item.Status || '마감', // 상태값이 없으면 기본 마감 처리
-            eventId: item['Event ID']
+            eventId: item['Event ID'],
+            link: item.Link
         });
     });
 
@@ -1697,6 +1692,8 @@ async function openEducationModal(educationId) {
     // educationId가 그룹 내 어떤 아이템의 ID라도 해당 그룹을 찾음
     const education = groupedData.find(group => group.rounds.some(r => r.id == educationId));
     if (!education) return;
+    const selectedRound = education.rounds.find(r => String(r.id) === String(educationId));
+    const educationLink = selectedRound ? String(selectedRound.link || '').trim() : '';
     
     // URL 업데이트
     updateURL('education', educationId);
@@ -1786,6 +1783,32 @@ async function openEducationModal(educationId) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    if (educationLink) {
+        let linkUrl = null;
+        try {
+            const parsedUrl = new URL(educationLink);
+            if (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') {
+                linkUrl = parsedUrl.href;
+            } else {
+                console.error('교육 링크는 HTTP(S) URL이어야 합니다.');
+            }
+        } catch (error) {
+            console.error('교육 링크 URL이 유효하지 않습니다:', error);
+        }
+
+        if (linkUrl) {
+            const footer = document.querySelector('#education-modal .education-modal-footer');
+            const closeButton = footer.querySelector('button');
+            const linkButton = document.createElement('a');
+            linkButton.href = linkUrl;
+            linkButton.target = '_blank';
+            linkButton.rel = 'noopener noreferrer';
+            linkButton.textContent = '관련 링크';
+            linkButton.style.cssText = 'display: inline-block; margin-right: auto; padding: 0.75rem 1.5rem; border-radius: 8px; background: #3b82f6; color: white; font-weight: 500; text-decoration: none;';
+            footer.insertBefore(linkButton, closeButton);
+        }
+    }
     
     // 애니메이션을 위해 약간 지연 후 active 클래스 추가
     setTimeout(() => {
