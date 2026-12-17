@@ -240,14 +240,15 @@ function getGroupedEducationData(data) {
         });
     });
 
-    // 각 그룹의 대표 상태 결정 (모집중이 하나라도 있으면 모집중, 아니면 가장 긍정적인 상태 순)
+    // 온라인 과정은 다른 회차 상태보다 우선해 목록에 계속 표시합니다.
     return Object.values(groups).map(group => {
         const statuses = group.rounds.map(r => r.status);
         console.log(`[Group: ${group.Title}] Rounds statuses:`, statuses);
         
         let finalStatus = '마감';
         
-        if (statuses.includes('모집중')) finalStatus = '모집중';
+        if (statuses.includes('온라인')) finalStatus = '온라인';
+        else if (statuses.includes('모집중')) finalStatus = '모집중';
         else if (statuses.includes('모집예정')) finalStatus = '모집예정';
         else if (statuses.includes('모집마감')) finalStatus = '모집마감';
         else if (statuses.includes('폐강')) finalStatus = '폐강';
@@ -729,6 +730,7 @@ async function renderEducationPage() {
                 <button class="filter-btn" data-filter="모집중" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">모집중</button>
                 <button style="display: none;" class="filter-btn" data-filter="모집마감" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">모집마감</button>
                 <button class="filter-btn" data-filter="모집예정" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">모집예정</button>
+                <button class="filter-btn" data-filter="온라인" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">온라인</button>
                 <button style="display: none;" class="filter-btn" data-filter="마감" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">마감</button>
                 <button style="display: none;" class="filter-btn" data-filter="폐강" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">폐강</button>
             </div>
@@ -797,7 +799,7 @@ async function renderEducationPage() {
         }
         
         /* 중간 크기: 3열 */
-        @media (max-width: 1200px) {
+        @media (max-width: 1570px) {
             .education-grid {
                 grid-template-columns: repeat(3, 1fr) !important;
             }
@@ -892,6 +894,7 @@ function getStatusColor(status) {
         case '마감':
         case '모집마감': return '#6b7280';
         case '모집예정': return '#3b82f6';
+        case '온라인': return '#a93ee2';
         case '폐강': return '#ef4444';
         default: return '#6b7280';
     }
@@ -1763,7 +1766,7 @@ async function openEducationModal(educationId) {
                                             <button onclick="applyEducation('${r.id}')" style="background: #3b82f6; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">신청</button>
                                         ` : `
                                             <button disabled style="background: #e5e7eb; color: #9ca3af; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; cursor: not-allowed;">
-                                                ${r.status === '모집예정' ? '대기' : (r.status === '폐강' ? '폐강' : '마감')}
+                                                ${r.status === '모집예정' ? '대기' : (r.status === '온라인' ? '온라인' : (r.status === '폐강' ? '폐강' : '마감'))}
                                             </button>
                                         `}
                                     </div>

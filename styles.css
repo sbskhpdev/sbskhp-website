@@ -316,7 +316,7 @@ body {
 .notice-section {
     background: linear-gradient(135deg, var(--primary-50) 0%, var(--primary-100) 100%);
     border-radius: 8px;
-    padding: 16px;
+    padding: 21px 18px;
     margin-bottom: auto; /* 하단 정보를 밑으로 밀어냄 */
 }
 
@@ -330,11 +330,12 @@ body {
     height: 24px;
     color: var(--primary-600);
     flex-shrink: 0;
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
-.notice-content {
-    margin-left: 12px;
+.notice-content div:first-child {
+    display: flex;
+    gap: 6px;
 }
 
 .notice-title {
