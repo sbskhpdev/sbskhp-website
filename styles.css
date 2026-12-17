@@ -644,7 +644,7 @@ body {
 /* ===== 유틸리티 클래스 ===== */
 .content-card {
     background-color: var(--white);
-    border-radius: 8px;
+    border-radius: 15px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     padding: 24px;
     margin-bottom: 24px;
@@ -830,6 +830,36 @@ body {
 }
 
 .education-modal-content::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+#education-modal .education-modal-content {
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+}
+
+#education-modal .education-modal-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#education-modal .education-modal-content::-webkit-scrollbar-thumb {
+    background: transparent;
+    transition: background 0.2s ease;
+}
+
+#education-modal .education-modal-content.is-scrolling {
+    scrollbar-color: #c1c1c1 transparent;
+}
+
+#education-modal .education-modal-content.is-scrolling::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#education-modal .education-modal-content.is-scrolling::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+}
+
+#education-modal .education-modal-content.is-scrolling::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
 }
 

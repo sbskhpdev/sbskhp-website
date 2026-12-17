@@ -740,7 +740,7 @@ async function renderEducationPage() {
     
     educationData.forEach((edu) => {
         content += `
-            <div class="education-card" data-status="${edu.displayStatus}" onclick="updateURL('education', '${edu.id}')" style="background: white; border: 1px solid #ececec; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); transition: all 0.3s; cursor: pointer;">
+            <div class="education-card" data-status="${edu.displayStatus}" onclick="updateURL('education', '${edu.id}')" style="background: white; border: 1px solid #ececec; border-radius: 34px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); transition: all 0.3s; cursor: pointer;">
                 <div style="position: relative; width: 100%; height: 200px; overflow: hidden;">
                     <img src="${edu.Image || 'assets/noimage.png'}" alt="${edu.Title}" 
                          style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9;"
@@ -1805,6 +1805,16 @@ async function openEducationModal(educationId) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    const modalContent = document.querySelector('#education-modal .education-modal-content');
+    let scrollbarTimeout;
+    modalContent.addEventListener('scroll', () => {
+        modalContent.classList.add('is-scrolling');
+        clearTimeout(scrollbarTimeout);
+        scrollbarTimeout = setTimeout(() => {
+            modalContent.classList.remove('is-scrolling');
+        }, 800);
+    });
 
     if (educationLink) {
         let linkUrl = null;
