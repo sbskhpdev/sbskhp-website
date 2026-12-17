@@ -720,12 +720,12 @@ async function renderEducationPage() {
     let content = `
         <div class="content-card">
             <h1 style="font-size: 1.875rem; font-weight: bold; color: #1f2937; margin-bottom: 1.5rem;">${pageInfo.title}</h1>
-            <p style="color: #6b7280; margin-bottom: 2rem;">
+            <p style="color: #6b7280; margin-bottom: 1rem;">
             ${parseMarkdown(pageInfo.subtitle)}
             </p>
             
             <!-- 필터 버튼 -->
-            <div class="filter-buttons" style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+            <div class="filter-buttons" style="display: flex; gap: .5rem; margin-bottom: 2rem; flex-wrap: wrap;">
                 <button class="filter-btn active" data-filter="all" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: #3b82f6; color: white; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">전체</button>
                 <button class="filter-btn" data-filter="모집중" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">모집중</button>
                 <button style="display: none;" class="filter-btn" data-filter="모집마감" style="padding: 8px 16px; border-radius: 20px; border: 1px solid #e5e7eb; background: white; color: #374151; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.2s;">모집마감</button>
@@ -740,8 +740,8 @@ async function renderEducationPage() {
     
     educationData.forEach((edu) => {
         content += `
-            <div class="education-card" data-status="${edu.displayStatus}" onclick="updateURL('education', '${edu.id}')" style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); transition: all 0.3s; cursor: pointer;">
-                <div style="position: relative; width: 100%; height: 200px; overflow: hidden; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="education-card" data-status="${edu.displayStatus}" onclick="updateURL('education', '${edu.id}')" style="background: white; border: 1px solid #ececec; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); transition: all 0.3s; cursor: pointer;">
+                <div style="position: relative; width: 100%; height: 200px; overflow: hidden;">
                     <img src="${edu.Image || 'assets/noimage.png'}" alt="${edu.Title}" 
                          style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9;"
                          onerror="this.src='assets/noimage.png'">
@@ -753,11 +753,11 @@ async function renderEducationPage() {
                 </div>
                 
                 <div style="padding: 1.5rem;">
-                    <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0 0 0.5rem 0; color: #1f2937;">${edu.Title}</h3>
-                    <p style="margin: 0 0 1rem 0; font-size: 0.875rem; color: #6b7280; line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                    <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 0.5rem 0; color: #1f2937;">${edu.Title}</h3>
+                    <p style="margin: 0 0 7px 0; font-size: 0.875rem; color: #666; line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
                         ${edu.Description || ''}
                     </p>
-                    <div style="font-size: 0.85rem; color: #6b7280;">
+                    <div style="font-size: 0.85rem; color: #666;">
                         ${edu.Location || ''}
                     </div>
                 </div>
@@ -774,7 +774,7 @@ async function renderEducationPage() {
     content += `
         <style>
         .education-card:hover {
-            transform: translateY(-8px);
+            transform: translateY(-4px);
             box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
         }
         
@@ -845,6 +845,7 @@ async function renderEducationPage() {
             .filter-buttons {
                 justify-content: center !important;
             }
+            .content-card h1{text-align: center !important;}
         }
         
         /* 작은 모바일: 1열 */
@@ -1697,6 +1698,23 @@ async function openEducationModal(educationId) {
     if (!education) return;
     const selectedRound = education.rounds.find(r => String(r.id) === String(educationId));
     const educationLink = selectedRound ? String(selectedRound.link || '').trim() : '';
+    const onlineScheduleRounds = education.displayStatus === '온라인'
+        ? education.rounds.filter(r =>
+            r.status === '온라인' &&
+            String(r.startDate || '').trim() &&
+            String(r.endDate || '').trim()
+        )
+        : [];
+    const onlineScheduleSection = onlineScheduleRounds.length ? `
+        <div style="margin-bottom: 2rem;">
+            <h3 style="font-size: 1.125rem; font-weight: 600; color: #1f2937; margin-bottom: 0.75rem;">교육 일정</h3>
+            <div style="padding: 1rem; background: #f8fafc; border-radius: 8px; color: #374151; line-height: 1.6;">
+                ${onlineScheduleRounds.map(r => `
+                    <div>${formatDate(r.startDate)} ~ ${formatDate(r.endDate)}</div>
+                `).join('')}
+            </div>
+        </div>
+    ` : '';
     
     // URL 업데이트
     updateURL('education', educationId);
@@ -1748,36 +1766,37 @@ async function openEducationModal(educationId) {
                         </div>
                     </div>
                     
-                    <!-- 회차 정보 섹션 추가 -->
-                    <div style="margin-bottom: 2rem;">
-                        <h3 style="font-size: 1.125rem; font-weight: 600; color: #1f2937; margin-bottom: 0.75rem;">교육 일정 (회차 선택)</h3>
-                        <div style="background: #f8fafc; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden;">
-                            ${education.rounds.map((r, idx) => `
-                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; ${idx < education.rounds.length - 1 ? 'border-bottom: 1px solid #e5e7eb;' : ''}">
-                                    <div style="flex: 1;">
-                                        <span style="font-weight: 600; color: #1f2937; margin-right: 0.5rem;">${r.round}회차</span>
-                                        <span style="color: #6b7280; font-size: 0.875rem;">${formatDate(r.startDate)} ~ ${formatDate(r.endDate)}</span>
+                    ${education.displayStatus === '온라인' ? onlineScheduleSection : `
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="font-size: 1.125rem; font-weight: 600; color: #1f2937; margin-bottom: 0.75rem;">교육 일정 (회차 선택)</h3>
+                            <div style="background: #f8fafc; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden;">
+                                ${education.rounds.map((r, idx) => `
+                                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; ${idx < education.rounds.length - 1 ? 'border-bottom: 1px solid #e5e7eb;' : ''}">
+                                        <div style="flex: 1;">
+                                            <span style="font-weight: 600; color: #1f2937; margin-right: 0.5rem;">${r.round}회차</span>
+                                            <span style="color: #6b7280; font-size: 0.875rem;">${formatDate(r.startDate)} ~ ${formatDate(r.endDate)}</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                            <span style="font-size: 0.75rem; font-weight: 600; color: ${getStatusColor(r.status)};">
+                                                ${r.status}
+                                            </span>
+                                            ${r.status === '모집중' ? `
+                                                <button onclick="applyEducation('${r.id}')" style="background: #3b82f6; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">신청</button>
+                                            ` : `
+                                                <button disabled style="background: #e5e7eb; color: #9ca3af; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; cursor: not-allowed;">
+                                                    ${r.status === '모집예정' ? '대기' : (r.status === '온라인' ? '온라인' : (r.status === '폐강' ? '폐강' : '마감'))}
+                                                </button>
+                                            `}
+                                        </div>
                                     </div>
-                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                        <span style="font-size: 0.75rem; font-weight: 600; color: ${getStatusColor(r.status)};">
-                                            ${r.status}
-                                        </span>
-                                        ${r.status === '모집중' ? `
-                                            <button onclick="applyEducation('${r.id}')" style="background: #3b82f6; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">신청</button>
-                                        ` : `
-                                            <button disabled style="background: #e5e7eb; color: #9ca3af; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; cursor: not-allowed;">
-                                                ${r.status === '모집예정' ? '대기' : (r.status === '온라인' ? '온라인' : (r.status === '폐강' ? '폐강' : '마감'))}
-                                            </button>
-                                        `}
-                                    </div>
-                                </div>
-                            `).join('')}
+                                `).join('')}
+                            </div>
                         </div>
-                    </div>
+                    `}
                 </div>
                 
                 <div class="education-modal-footer">
-                    <button onclick="closeEducationModal()" style="background: #f3f4f6; color: #374151; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 500; cursor: pointer; margin-right: 1rem;">
+                    <button onclick="closeEducationModal()" style="background: #f3f4f6; color: #374151; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 500; cursor: pointer;">
                         닫기
                     </button>
                 </div>
@@ -1807,8 +1826,8 @@ async function openEducationModal(educationId) {
             linkButton.href = linkUrl;
             linkButton.target = '_blank';
             linkButton.rel = 'noopener noreferrer';
-            linkButton.textContent = '관련 링크';
-            linkButton.style.cssText = 'display: inline-block; margin-right: auto; padding: 0.75rem 1.5rem; border-radius: 8px; background: #3b82f6; color: white; font-weight: 500; text-decoration: none;';
+            linkButton.textContent = '수강 신청';
+            linkButton.style.cssText = 'display: inline-block; font-size: 14px; margin-right: auto; padding: 0.75rem 1.5rem; border-radius: 8px; background: #3b82f6; color: white; font-weight: 500; text-decoration: none;';
             footer.insertBefore(linkButton, closeButton);
         }
     }
